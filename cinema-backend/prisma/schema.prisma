@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL") 
+}
+
+model Usuario {
+  id_usuario String  @id @default(uuid())
+  nombre     String
+  apellido   String
+  correo     String  @unique
+  contrasena String
+  rol        String  // 'CLIENTE', 'OPERARIO', 'ADMINISTRADOR'
+  estado     String  @default("ACTIVO")
+  
+  boletos       Boleto[]
+  reservas      Reserva[]
+  ventas        Venta[]
+  notificaciones Notificacion[]
+}
+
+model Pelicula {
+  id_pelicula   Int      @id @default(autoincrement())
+  titulo        String
+  sinopsis      String
+  duracion      Int
+  clasificacion String
+  idioma        String
+  
+  generos       PeliculaGenero[]
+  funciones     Funcion[]
+}
+
+model Genero {
+  id_genero Int    @id @default(autoincrement())
+  nombre    String @unique
+  
+  peliculas PeliculaGenero[]
+}
+
+// Tabla pivote para la relación N:M entre Película y Género
+model PeliculaGenero {
+  id_pelicula Int
+  id_genero   Int
+  pelicula    Pelicula @relation(fields: [id_pelicula], references: [id_pelicula])
+  genero      Genero   @relation(fields: [id_genero], references: [id_genero])
+
+  @@id([id_pelicula, id_genero])
+}
+
+model Sala {
+  id_sala   Int      @id @default(autoincrement())
+  nombre    String
+  tipo_sala String
+  capacidad Int
+  estado    String   @default("DISPONIBLE")
+  
+  asientos  Asiento[]
+  funciones Funcion[]
+}
+
+model Asiento {
+  id_asiento Int    @id @default(autoincrement())
+  numero     String
+  fila       String
+  tipo       String
+  estado     String @default("DISPONIBLE") // DISPONIBLE, MANTENIMIENTO
+  id_sala    Int
+  
+  sala       Sala   @relation(fields: [id_sala], references: [id_sala])
+  detalles   DetalleBoleto[]
+}
+
+model Funcion {
+  id_funcion  Int      @id @default(autoincrement())
+  fecha_hora  DateTime
+  precio_base Decimal
+  estado      String   @default("PROGRAMADA")
+  id_pelicula Int
+  id_sala     Int
+  
+  pelicula    Pelicula @relation(fields: [id_pelicula], references: [id_pelicula])
+  sala        Sala     @relation(fields: [id_sala], references: [id_sala])
+  boletos     Boleto[]
+  reservas    Reserva[]
+}
+
+model Boleto {
+  id_boleto     Int      @id @default(autoincrement())
+  codigo        String   @unique
+  fecha_emision DateTime @default(now())
+  precio_total  Decimal
+  estado        String   // PAGADO, RESERVADO, CANCELADO
+  id_funcion    Int
+  id_usuario    String
+
+  funcion       Funcion  @relation(fields: [id_funcion], references: [id_funcion])
+  usuario       Usuario  @relation(fields: [id_usuario], references: [id_usuario])
+  detalles      DetalleBoleto[]
+  venta         Venta?   // Relación 1:1
+}
+
+model DetalleBoleto {
+  id_detalle      Int     @id @default(autoincrement())
+  precio_unitario Decimal
+  id_boleto       Int
+  id_asiento      Int
+
+  boleto          Boleto  @relation(fields: [id_boleto], references: [id_boleto])
+  asiento         Asiento @relation(fields: [id_asiento], references: [id_asiento])
+}
+
+model Venta {
+  id_venta    Int      @id @default(autoincrement())
+  tipo_pago   String
+  fecha_venta DateTime @default(now())
+  total       Decimal
+  id_usuario  String
+  id_boleto   Int      @unique
+
+  usuario     Usuario  @relation(fields: [id_usuario], references: [id_usuario])
+  boleto      Boleto   @relation(fields: [id_boleto], references: [id_boleto])
+}
+
+model Reserva {
+  id_reserva        Int      @id @default(autoincrement())
+  fecha_reserva     DateTime @default(now())
+  fecha_vencimiento DateTime
+  estado            String   // ACTIVA, VENCIDA, CONVERTIDA_A_VENTA
+  id_usuario        String
+  id_funcion        Int
+
+  usuario           Usuario  @relation(fields: [id_usuario], references: [id_usuario])
+  funcion           Funcion  @relation(fields: [id_funcion], references: [id_funcion])
+}
+
+model Notificacion {
+  id_notificacion Int      @id @default(autoincrement())
+  tipo            String
+  mensaje         String
+  fecha_envio     DateTime @default(now())
+  leido           Boolean  @default(false)
+  id_usuario      String
+
+  usuario         Usuario  @relation(fields: [id_usuario], references: [id_usuario])
+}

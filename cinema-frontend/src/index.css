@@ -1,0 +1,128 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+
+:root {
+  /* Paleta de colores CineWorld */
+  --background: oklch(0.16 0.015 270);
+  --foreground: oklch(0.97 0.005 270);
+  --card: oklch(0.21 0.018 270);
+  --secondary: oklch(0.27 0.02 270);
+  --muted-foreground: oklch(0.7 0.02 270);
+  --primary: oklch(0.62 0.24 25);
+  --gold: oklch(0.82 0.15 85);
+  
+  /* Gradientes y Sombras */
+  --gradient-red: linear-gradient(135deg, oklch(0.62 0.24 25), oklch(0.45 0.2 20));
+  --shadow-glow: 0 10px 40px -10px oklch(0.62 0.24 25 / 0.5);
+  --shadow-card: 0 8px 30px -10px oklch(0 0 0 / 0.6);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+}
+
+/* Tipografía Display */
+.font-display {
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+/* Clases utilitarias de UI */
+.cineworld-nav {
+  background-color: oklch(0.13 0.015 270);
+  border-bottom: 1px solid oklch(0.26 0.02 270);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cineworld-btn {
+  background: var(--gradient-red);
+  color: oklch(0.99 0 0);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.cineworld-btn:hover {
+  box-shadow: var(--shadow-glow);
+  transform: translateY(-2px);
+}
+
+.cineworld-btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid oklch(0.3 0.02 270);
+  color: var(--foreground);
+}
+
+/* Grilla y Tarjetas de Película */
+.movies-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.movie-card {
+  background-color: var(--card);
+  border-radius: 1rem; /* rounded-2xl */
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: all 0.3s ease;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.movie-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: var(--shadow-glow);
+}
+
+.movie-poster-placeholder {
+  aspect-ratio: 2/3;
+  background: linear-gradient(to bottom, var(--secondary), var(--card));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.movie-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: var(--primary);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.movie-info {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-grow: 1;
+}
